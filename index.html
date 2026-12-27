@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduTrack — Student Attendance Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </div>
+      <h2 id="confirmModalTitle">Confirm Action</h2>
+      <p id="confirmModalMessage">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button type="button" id="confirmCancelBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">EduTrack</span>
+          <span class="brand-subtitle">Attendance System</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-btn active" data-section="dashboardSection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-section="addStudentSection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="20" y1="8" x2="20" y2="14" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+          </svg>
+          <span>Add Students</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-section="markAttendanceSection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <span>Mark Attendance</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-section="reportSection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span>Attendance Report</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="demo-note">
+          <strong>Frontend Demo:</strong> Data is stored locally in your browser's <code>localStorage</code>.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" hidden></div>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Overview of student attendance and statistics</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="loadSampleBtn" class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Load Sample Data</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ==================== 1. DASHBOARD SECTION ==================== -->
+        <section id="dashboardSection" class="page-section active">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Students</span>
+                <strong id="dashTotalStudents" class="stat-value">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Present Today</span>
+                <strong id="dashPresentCount" class="stat-value">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Absent Today</span>
+                <strong id="dashAbsentCount" class="stat-value">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                  <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Overall Attendance</span>
+                <strong id="dashOverallPct" class="stat-value">0%</strong>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Quick Actions</h2>
+                  <p>Jump directly to common attendance tasks</p>
+                </div>
+              </div>
+              <div class="quick-actions-grid">
+                <button type="button" class="quick-action-btn" data-nav="addStudentSection">
+                  <span class="qa-title">+ Add New Student</span>
+                  <span class="qa-desc">Register a student into the system</span>
+                </button>
+                <button type="button" class="quick-action-btn" data-nav="markAttendanceSection">
+                  <span class="qa-title">Mark Daily Attendance</span>
+                  <span class="qa-desc">Record Present / Absent for a date</span>
+                </button>
+                <button type="button" class="quick-action-btn" data-nav="reportSection">
+                  <span class="qa-title">View Attendance Report</span>
+                  <span class="qa-desc">Check percentages &amp; low-attendance alerts</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Low Attendance Alerts (&lt; 75%)</h2>
+                  <p>Students who need attendance follow-up</p>
+                </div>
+              </div>
+              <div id="dashAlertsContainer" class="alerts-list">
+                <p class="empty-state">No low attendance alerts yet.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== 2. ADD STUDENTS SECTION ==================== -->
+        <section id="addStudentSection" class="page-section" hidden>
+          <div class="split-layout">
+            <!-- Student Form Card -->
+            <article class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h2 id="studentFormTitle">Add New Student</h2>
+                  <p>Enter all required student details below</p>
+                </div>
+              </div>
+
+              <form id="studentForm" novalidate>
+                <input type="hidden" id="editingStudentId" value="" />
+
+                <div class="form-group">
+                  <label for="studentId">Student ID <span class="req">*</span></label>
+                  <input type="text" id="studentId" placeholder="e.g., STU101" required />
+                  <span class="error-message" id="studentIdError"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="studentName">Full Name <span class="req">*</span></label>
+                  <input type="text" id="studentName" placeholder="e.g., Aarav Sharma" required />
+                  <span class="error-message" id="studentNameError"></span>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="studentRoll">Roll Number <span class="req">*</span></label>
+                    <input type="text" id="studentRoll" placeholder="e.g., CS2026-01" required />
+                    <span class="error-message" id="studentRollError"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="studentYear">Year <span class="req">*</span></label>
+                    <select id="studentYear" required>
+                      <option value="">Select Year</option>
+                      <option value="1st Year">1st Year</option>
+                      <option value="2nd Year">2nd Year</option>
+                      <option value="3rd Year">3rd Year</option>
+                      <option value="4th Year">4th Year</option>
+                    </select>
+                    <span class="error-message" id="studentYearError"></span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="studentDept">Department <span class="req">*</span></label>
+                  <select id="studentDept" required>
+                    <option value="">Select Department</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="Civil">Civil</option>
+                    <option value="Business Administration">Business Administration</option>
+                  </select>
+                  <span class="error-message" id="studentDeptError"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="studentEmail">Email Address <span class="req">*</span></label>
+                  <input type="email" id="studentEmail" placeholder="e.g., aarav@college.edu" required />
+                  <span class="error-message" id="studentEmailError"></span>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="saveStudentBtn" class="btn btn-primary">
+                    Save Student
+                  </button>
+                  <button type="button" id="cancelEditBtn" class="btn btn-secondary" hidden>
+                    Cancel Edit
+                  </button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Student List Table Card -->
+            <article class="card table-card">
+              <div class="card-header">
+                <div>
+                  <h2>Registered Students</h2>
+                  <p id="studentCountText">0 students registered</p>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student ID</th>
+                      <th>Full Name</th>
+                      <th>Roll No.</th>
+                      <th>Department</th>
+                      <th>Year</th>
+                      <th>Email</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentTableBody">
+                    <tr>
+                      <td colspan="7" class="empty-cell">No students registered yet. Add a student or load sample data.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== 3. MARK ATTENDANCE SECTION ==================== -->
+        <section id="markAttendanceSection" class="page-section" hidden>
+          <article class="card">
+            <div class="card-header attendance-header">
+              <div>
+                <h2>Mark Attendance</h2>
+                <p>Select a date, choose Present or Absent for each student, and save.</p>
+              </div>
+              <div class="attendance-controls">
+                <div class="date-picker-group">
+                  <label for="attendanceDate">Attendance Date</label>
+                  <input type="date" id="attendanceDate" />
+                </div>
+                <div class="bulk-buttons">
+                  <button type="button" id="markAllPresentBtn" class="btn btn-outline btn-sm">All Present</button>
+                  <button type="button" id="markAllAbsentBtn" class="btn btn-outline btn-sm">All Absent</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="attendanceDateNotice" class="info-banner" hidden></div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Roll Number</th>
+                    <th>Department</th>
+                    <th>Attendance Status</th>
+                  </tr>
+                </thead>
+                <tbody id="markAttendanceBody">
+                  <tr>
+                    <td colspan="5" class="empty-cell">No students available. Please add students first.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card-footer-actions">
+              <button type="button" id="saveAttendanceBtn" class="btn btn-primary">
+                Save Attendance
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== 4. ATTENDANCE REPORT SECTION ==================== -->
+        <section id="reportSection" class="page-section" hidden>
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Attendance Report</h2>
+                <p>Search, filter, and review attendance percentages across all students.</p>
+              </div>
+            </div>
+
+            <!-- Search & Filters Bar -->
+            <div class="filters-bar">
+              <div class="filter-item search-box">
+                <label for="reportSearch">Search Student</label>
+                <input
+                  type="text"
+                  id="reportSearch"
+                  placeholder="Search by name or roll number..."
+                />
+              </div>
+
+              <div class="filter-item">
+                <label for="filterDepartment">Department</label>
+                <select id="filterDepartment">
+                  <option value="">All Departments</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Information Technology">Information Technology</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Civil">Civil</option>
+                  <option value="Business Administration">Business Administration</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="filterDate">Attendance Date</label>
+                <input type="date" id="filterDate" />
+              </div>
+
+              <div class="filter-item">
+                <label for="filterStatus">Attendance Status</label>
+                <select id="filterStatus">
+                  <option value="">All Statuses</option>
+                  <option value="Present">Present (on selected date / overall)</option>
+                  <option value="Absent">Absent (on selected date / overall)</option>
+                  <option value="Below75">Below 75% Warning</option>
+                </select>
+              </div>
+
+              <div class="filter-item filter-reset-wrap">
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Roll No.</th>
+                    <th>Department</th>
+                    <th>Working Days</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Attendance %</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                  <tr>
+                    <td colspan="9" class="empty-cell">No attendance data to display.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
